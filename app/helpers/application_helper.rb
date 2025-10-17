@@ -12,4 +12,10 @@ module ApplicationHelper
   def alert_class(flash_key)
     BOOTSTRAP_ALERT_CLASS.fetch(flash_key, 'alert-info')
   end
+
+  def active_class(path)
+    return 'active' if request.path == path
+
+    ''
+  end
 end

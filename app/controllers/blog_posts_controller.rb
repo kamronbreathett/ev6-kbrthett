@@ -1,6 +1,17 @@
 # frozen_string_literal: true
 
 class BlogPostsController < ApplicationController
+  before_action :authenticate_user!, except: %i[index show]
+  # index didn't allow it to work in the require_permission
+  before_action :require_permission, except: %i[index show new create edit update]
+
+  def require_permission
+    return unless BlogPost.find(params[:id]).author != current_user
+
+    flash[:error] = 'You do not have permission to do that.'
+    redirect_to blog_posts_path
+  end
+
   def index
     @blog_posts = BlogPost.order(created_at: :desc)
     render :index
@@ -22,7 +33,7 @@ class BlogPostsController < ApplicationController
   end
 
   def create
-    @blog_post = BlogPost.new(params.require(:blog_post).permit(:title, :body))
+    @blog_post = current_user.posts.build(params.require(:blog_post).permit(:title, :description))
     if @blog_post.save
       flash[:success] = 'Blog post was successfully created.'
       redirect_to blog_post_path(@blog_post)
