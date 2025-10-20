@@ -2,8 +2,7 @@
 
 class BlogPostsController < ApplicationController
   before_action :authenticate_user!, except: %i[index show]
-  # index didn't allow it to work in the require_permission
-  before_action :require_permission, except: %i[index show new create edit update]
+  before_action :require_permission, except: %i[index show new create]
 
   def require_permission
     return unless BlogPost.find(params[:id]).author != current_user
@@ -33,7 +32,7 @@ class BlogPostsController < ApplicationController
   end
 
   def create
-    @blog_post = current_user.posts.build(params.require(:blog_post).permit(:title, :description))
+    @blog_post = current_user.posts.build(params.require(:blog_post).permit(:title, :body))
     if @blog_post.save
       flash[:success] = 'Blog post was successfully created.'
       redirect_to blog_post_path(@blog_post)
